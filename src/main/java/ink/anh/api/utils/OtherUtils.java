@@ -38,6 +38,16 @@ public class OtherUtils {
             nmsVersion = "v1_21_R5";
         }
         
+        if (nmsVersion.equals("v1_21_R9")) {
+        	nmsVersion = "v1_21_R6";
+        	
+        }
+        
+        if (nmsVersion.equals("v1_21_R10")) {
+        	nmsVersion = "v1_21_R7";
+        	
+        }
+        
         return nmsVersion;
     }
 
