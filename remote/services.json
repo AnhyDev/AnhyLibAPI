@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "monitoring": {
-    "enabled": false,
-    "endpoint": "https://mc.anhy.dev/minecraft/monitoring/report.php"
+    "enabled": true,
+    "endpoint": "https://mc.anhy.dev/monitoring/report.php"
   }
 }
