@@ -51,7 +51,6 @@ public class AnhyLibAPI extends JavaPlugin {
         SyncExecutor.init(instance);
 
         try {
-            saveDefaultConfig();
             monitoring = new MonitoringManager(this);
             monitoring.start();
         } catch (Exception ex) {

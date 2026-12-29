@@ -1,6 +1,8 @@
 # Public Minecraft monitoring
 
-Monitoring starts automatically. The library looks up the service on GitHub and sends public reports when the remote service is enabled. In `plugins/AnhyLibAPI/config.yml`, set the name and public game IP or domain explicitly. Empty strings mean unknown. Port 0 uses the game port. Override it behind NAT or a proxy. The HTTP source address is not a verified game address. The receiver should never publish it automatically.
+Monitoring starts automatically. The library looks up the service on GitHub and sends public reports when the remote service is enabled. No library config.yml is created or read.
+
+The optional server-name comes from server.properties in the working directory. If absent or blank, the display name uses the running server MOTD. Bukkit provides the effective game port, MOTD, player counts, software and version. Only registered plugin names and versions are included. The receiver can observe the request IP. Neither the bind address nor the request IP reliably identifies a public game address behind NAT or proxies.
 
 The library registers itself and accepts registrations through the existing LibraryManager constructor or PluginReporter. It reports only active registrations, once per plugin name. It never enumerates installed plugins. A plugin using only static helpers must register explicitly. Delete installation.uuid on a stopped clone to give it a new ID. Keep it when moving a server.
 
@@ -23,9 +25,8 @@ Accept JSON POST and return HTTP 2xx. Example with illustrative values
   "server": {
     "uuid": "550e8400-e29b-41d4-a716-446655440000",
     "name": "Example",
-    "ip": "192.0.2.10",
     "port": 25565,
-    "domain": "mc.example.org",
+    "motd": "Welcome to Example",
     "software": "Paper",
     "minecraftVersion": "1.21.11",
     "javaVersion": "21.0.8",
@@ -36,6 +37,6 @@ Accept JSON POST and return HTTP 2xx. Example with illustrative values
 }
 ```
 
-Startup is scheduled after 600 ticks, then heartbeat every 36000 ticks (30 minutes at 20 TPS). Disabling includePlayerCounts omits both count fields. Shutdown is best effort after the first snapshot and reuses the last inventory and counts. Mark the server offline on shutdown or after missed heartbeats. A short run under 600 ticks sends nothing.
+Startup is scheduled after 600 ticks, then heartbeat every 36000 ticks (30 minutes at 20 TPS). Shutdown is best effort after the first snapshot and reuses the last inventory and counts. Mark the server offline on shutdown or after missed heartbeats. A short run under 600 ticks sends nothing.
 
 Treat incoming values as unverified. Validate and escape display fields, rate limit, deduplicate eventId and use server.uuid for continuity only. A UUID does not prove ownership. Use receipt time for freshness. No player identifiers are submitted.

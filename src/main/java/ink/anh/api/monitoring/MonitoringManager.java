@@ -13,12 +13,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Logger;
-import org.bukkit.configuration.file.FileConfiguration;
+
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -28,6 +29,7 @@ public final class MonitoringManager implements AutoCloseable {
     private final JavaPlugin owner;
     private final Logger log;
     private final UUID id;
+    private final String configuredName;
     private final Path cache;
     private final Map<String, Plugin> plugins = new ConcurrentSkipListMap<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(
@@ -40,18 +42,30 @@ public final class MonitoringManager implements AutoCloseable {
     private Report last;
 
     record Component(String name, String version) {}
-    record ServerInfo(UUID uuid, String name, String ip, int port, String domain,
+    record ServerInfo(UUID uuid, String name, int port, String motd,
                       String software, String minecraftVersion, String javaVersion,
-                      Integer online, Integer maxPlayers) {}
+                      int online, int maxPlayers) {}
     record Report(int schemaVersion, UUID eventId, String event, String timestamp,
                   ServerInfo server, List<Component> plugins) {}
 
     public MonitoringManager(JavaPlugin owner) throws IOException {
         this.owner = owner;
         log = owner.getLogger();
+        configuredName = readName(Path.of("server.properties"));
         Path dir = Files.createDirectories(owner.getDataFolder().toPath());
         id = installationId(dir.resolve("installation.uuid"));
         cache = dir.resolve("services-cache.json");
+    }
+
+    // Keep only the optional display name. Never include the properties file in a report.
+    static String readName(Path file) {
+        try (var reader = Files.newBufferedReader(file)) {
+            Properties properties = new Properties();
+            properties.load(reader);
+            return properties.getProperty("server-name", "").strip();
+        } catch (IOException | IllegalArgumentException ignored) {
+            return "";
+        }
     }
 
     static UUID installationId(Path file) throws IOException {
@@ -84,15 +98,12 @@ public final class MonitoringManager implements AutoCloseable {
     // Bukkit state must only be sampled on the server thread.
     private void snapshot() {
         var server = owner.getServer();
-        FileConfiguration config = owner.getConfig();
-        String prefix = "monitoring.server.";
-        int port = config.getInt(prefix + "port");
-        boolean counts = config.getBoolean("monitoring.includePlayerCounts", true);
-        ServerInfo info = new ServerInfo(id, config.getString(prefix + "name", ""),
-            config.getString(prefix + "ip", ""), port > 0 && port <= 65535 ? port : server.getPort(),
-            config.getString(prefix + "domain", ""), server.getName(),
+        // Bukkit exposes the effective values, including command-line port overrides.
+        String motd = server.getMotd();
+        String name = configuredName.isBlank() ? motd : configuredName;
+        ServerInfo info = new ServerInfo(id, name, server.getPort(), motd, server.getName(),
             server.getBukkitVersion().split("-", 2)[0], System.getProperty("java.version"),
-            counts ? server.getOnlinePlayers().size() : null, counts ? server.getMaxPlayers() : null);
+            server.getOnlinePlayers().size(), server.getMaxPlayers());
         submit(started ? "heartbeat" : "startup", info, inventory(plugins));
         started = true;
     }

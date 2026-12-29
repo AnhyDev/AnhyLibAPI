@@ -26,6 +26,19 @@ public class MonitoringTest {
         assertEquals(List.of(new MonitoringManager.Component("Live", "1")), result);
     }
 
+    @Test public void optionalServerName() throws Exception {
+        var file = Files.createTempFile("server", ".properties");
+        try {
+            Files.writeString(file, "server-ip=\nserver-port=25565\n");
+            assertEquals("", MonitoringManager.readName(file));
+            Files.writeString(file, "server-name= Мій сервер  \nrcon.password=ignored\n");
+            assertEquals("Мій сервер", MonitoringManager.readName(file));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+        assertEquals("", MonitoringManager.readName(file));
+    }
+
     @Test public void stableId() throws Exception {
         var dir = Files.createTempDirectory("anhy");
         var file = dir.resolve("installation.uuid");
