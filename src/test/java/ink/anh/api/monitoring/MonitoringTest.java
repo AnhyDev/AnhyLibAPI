@@ -50,17 +50,19 @@ public class MonitoringTest {
         }
     }
 
-    @Test public void servicePolicy() {
-        String valid = """
-            {"schemaVersion":1,"monitoring":{"enabled":true,
-            "endpoint":"https://assets.anhy.dev/minecraft/monitoring/report.php"}}
-            """;
-        assertTrue(RemoteConfigManager.parse(valid).isPresent());
-        assertTrue(RemoteConfigManager.parse(valid.replace("true", "false")).isEmpty());
-        for (String invalid : List.of(valid.replace("https", "http"),
-                valid.replace("anhy.dev", "anhy.dev.example.org"),
-                valid.replace("report", "../report"), valid.replace("1", "2"))) {
-            assertThrows(IllegalArgumentException.class, () -> RemoteConfigManager.parse(invalid));
-        }
+    @Test public void usesConfiguredEndpoint() {
+        String url = "https://example.org:8443/new/path?version=2";
+        String config = """
+            {"monitoring":{"enabled":true,"endpoint":"%s"}}
+            """.formatted(url);
+        assertEquals(url, RemoteConfigManager.parse(config).orElseThrow().toString());
+        assertTrue(RemoteConfigManager.parse(config.replace("true", "false")).isEmpty());
+    }
+
+    @Test public void startupFields() {
+        var info = new MonitoringManager.ServerInfo(java.util.UUID.randomUUID(),
+            "Test", 25565, "Welcome", "Paper", "1.21.11");
+        assertEquals(java.util.Set.of("uuid", "name", "port", "motd", "software", "minecraftVersion"),
+            new com.google.gson.Gson().toJsonTree(info).getAsJsonObject().keySet());
     }
 }
