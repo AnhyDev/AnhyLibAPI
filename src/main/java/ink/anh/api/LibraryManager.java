@@ -15,7 +15,7 @@ import ink.anh.api.utils.PluginReporter;
 public abstract class LibraryManager {
     
     /**
-     * Constructor for the LibraryManager. It automatically reports the name of the plugin using PluginReporter.
+     * Constructor for the LibraryManager. It registers the plugin for aggregate reporting.
      *
      * @param plugin The plugin instance this manager is associated with.
      */

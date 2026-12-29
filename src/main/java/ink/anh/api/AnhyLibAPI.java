@@ -8,7 +8,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import ink.anh.api.nbt.NBTExplorer;
 import ink.anh.api.utils.OtherUtils;
-import ink.anh.api.utils.PluginReporter;
+import ink.anh.api.monitoring.MonitoringManager;
 import ink.anh.api.utils.SyncExecutor;
 
 /**
@@ -19,6 +19,7 @@ import ink.anh.api.utils.SyncExecutor;
 public class AnhyLibAPI extends JavaPlugin {
 
     private static AnhyLibAPI instance;
+    private MonitoringManager monitoring;
     
     private Map<UUID, Map<String, Object>> globalDataMap;
    
@@ -36,21 +37,39 @@ public class AnhyLibAPI extends JavaPlugin {
 
     /**
      * Called when the plugin is enabled. This method sets up the singleton instance
-     * for global access, initializes the global data map, and reports the plugin name.
+     * for global access, initializes the global data map, and initializes automatic monitoring.
      */
     @Override
     public void onEnable() {
         // Set the instance for global access.
         instance = this;
 
-        // Report the plugin name using the PluginReporter utility class.
-        new PluginReporter(this).reportPluginName();
-        
         currentVersion = OtherUtils.getCurrentServerVersion();
         setGlobalDataMap();
 
         NBTExplorer.initialize(this);
         SyncExecutor.init(instance);
+
+        try {
+            saveDefaultConfig();
+            monitoring = new MonitoringManager(this);
+            monitoring.start();
+        } catch (Exception ex) {
+            getLogger().warning("Monitoring unavailable: " + ex.getMessage());
+        }
+    }
+
+    public void registerForMonitoring(org.bukkit.plugin.Plugin plugin) {
+        if (monitoring != null) monitoring.register(plugin);
+    }
+
+    @Override
+    public void onDisable() {
+        if (monitoring != null) {
+            monitoring.close();
+            monitoring = null;
+        }
+        instance = null;
     }
 
     /**
