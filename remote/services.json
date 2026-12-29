@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "monitoring": {
     "enabled": true,
-    "endpoint": "https://mc.anhy.dev/monitoring/report.php"
+    "endpoint": "https://mc.anhy.dev/statistics/report.php"
   }
 }
