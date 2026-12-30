@@ -76,7 +76,7 @@
       "name": "Mystery",
       "enabled": true,
       "required": false,
-      "basePower": 25,
+      "basePower": 50,
       "minVersion": null,
       "bonusFromVersion": null,
       "multiplier": 2
