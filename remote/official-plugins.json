@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "plugins": [
+    {
+      "id": "anhylibapi",
+      "name": "AnhyLibAPI",
+      "enabled": true,
+      "required": true,
+      "basePower": 50,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "anhyfamily",
+      "name": "AnhyFamily",
+      "enabled": true,
+      "required": false,
+      "basePower": 35,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "anhylingo",
+      "name": "AnhyLingo",
+      "enabled": true,
+      "required": false,
+      "basePower": 30,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "anhyrepo",
+      "name": "AnhyRepo",
+      "enabled": true,
+      "required": false,
+      "basePower": 20,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "anhyshop",
+      "name": "AnhyShop",
+      "enabled": true,
+      "required": false,
+      "basePower": 35,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "gitplugin",
+      "name": "GitPlugin",
+      "enabled": true,
+      "required": false,
+      "basePower": 15,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "lootboxes",
+      "name": "LootBoxes",
+      "enabled": true,
+      "required": false,
+      "basePower": 20,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "mystery",
+      "name": "Mystery",
+      "enabled": true,
+      "required": false,
+      "basePower": 25,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    },
+    {
+      "id": "wealthcore",
+      "name": "WealthCore",
+      "enabled": true,
+      "required": false,
+      "basePower": 40,
+      "minVersion": null,
+      "bonusFromVersion": null,
+      "multiplier": 2
+    }
+  ]
+}
