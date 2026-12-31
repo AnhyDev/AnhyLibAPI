@@ -26,6 +26,15 @@ public class SyncExecutor {
     }
 
     /**
+     * Releases the plugin reference when the library is disabled.
+     * Allows initialization with the next enabled plugin instance.
+     */
+    public static void shutdown() {
+        plugin = null;
+        initialized = false;
+    }
+
+    /**
      * Runs a given {@link Runnable} synchronously on the main server thread, and calls the specified event.
      * If the event is cancellable and has been cancelled, the runnable will not be executed.
      * 
