@@ -68,6 +68,10 @@ public class AnhyLibAPI extends JavaPlugin {
             monitoring.close();
             monitoring = null;
         }
+        SyncExecutor.shutdown();
+        if (globalDataMap != null) {
+            globalDataMap.clear();
+        }
         instance = null;
     }
 
