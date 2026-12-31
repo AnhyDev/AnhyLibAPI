@@ -96,6 +96,17 @@ public class MySQLDatabaseManager extends DatabaseManager {
     }
 
     /**
+     * Reloads the manager with the latest MySQL configuration from the supplied
+     * library manager before reconnecting. Keeps the existing public API intact.
+     */
+    @Override
+    public void reload(LibraryManager manager, AbstractTableRegistrar tableRegistrar) {
+        closeConnection();
+        setMySQLParams(manager);
+        super.reload(manager, tableRegistrar);
+    }
+
+    /**
      * Provides the table prefix for the MySQL database.
      *
      * @return the table prefix configured for the MySQL database.
