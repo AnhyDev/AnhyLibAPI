@@ -140,18 +140,48 @@ public abstract class AbstractTable<T> {
      * @param errorMessage the error message to be logged in case of a failure.
      */
     protected void executeTransaction(SQLConsumer<Connection> sqlConsumer, String errorMessage) {
-        try (Connection conn = dbManager.getConnection()) {
-            conn.setAutoCommit(false); // Start transaction
-
-            try {
-                sqlConsumer.accept(conn);
-                conn.commit(); // Commit transaction
-            } catch (SQLException e) {
-                conn.rollback(); // Rollback transaction in case of error
-                ErrorLogger.log(manager.getPlugin(), e, errorMessage);
-            }
+        try {
+            Connection conn = dbManager.getConnection();
+            if (conn == null) throw new SQLException("No database connection");
+            runTransaction(conn, sqlConsumer);
         } catch (SQLException e) {
-            ErrorLogger.log(manager.getPlugin(), e, "Failed to establish database connection");
+            ErrorLogger.log(manager.getPlugin(), e, errorMessage);
+        }
+    }
+
+    static void runTransaction(Connection conn, SQLConsumer<Connection> work) throws SQLException {
+        synchronized (conn) {
+            boolean owner = conn.getAutoCommit();
+            if (owner) conn.setAutoCommit(false);
+            java.sql.Savepoint point = owner ? null : conn.setSavepoint();
+            try {
+                work.accept(conn);
+                if (owner) conn.commit();
+                else conn.releaseSavepoint(point);
+            } catch (SQLException | RuntimeException | Error failure) {
+                try {
+                    if (owner) {
+                        conn.rollback();
+                        conn.setAutoCommit(true);
+                    } else {
+                        conn.rollback(point);
+                        conn.releaseSavepoint(point);
+                    }
+                } catch (SQLException cleanup) {
+                    failure.addSuppressed(cleanup);
+                    // Never enable auto-commit after a failed rollback.
+                    try { conn.close(); } catch (SQLException close) { failure.addSuppressed(close); }
+                }
+                throw failure;
+            }
+            if (owner) {
+                try {
+                    conn.setAutoCommit(true);
+                } catch (SQLException reset) {
+                    try { conn.close(); } catch (SQLException close) { reset.addSuppressed(close); }
+                    throw reset;
+                }
+            }
         }
     }
 }

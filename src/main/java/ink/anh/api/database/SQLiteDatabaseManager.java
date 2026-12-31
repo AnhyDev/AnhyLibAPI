@@ -52,13 +52,14 @@ public class SQLiteDatabaseManager extends DatabaseManager {
      * @return the connection to the SQLite database.
      */
     @Override
-    public Connection getConnection() {
+    public synchronized Connection getConnection() {
         try {
             if (connection == null || connection.isClosed()) {
-                return DriverManager.getConnection("jdbc:sqlite:" + getManager().getPlugin().getDataFolder() + "/database.db");
+                connection = DriverManager.getConnection("jdbc:sqlite:" + getManager().getPlugin().getDataFolder() + "/database.db");
             }
         } catch (SQLException e) {
             ErrorLogger.log(getManager().getPlugin(), e, "Failed to get database connection");
+            return null;
         }
         return connection;
     }

@@ -85,7 +85,7 @@ public class PluginContextTest {
         } catch (IllegalStateException expected) {
             assertEquals("stop failed", expected.getMessage());
         }
-        assertEquals(List.of("stop:healthy", "stop:broken"), calls);
+        assertEquals(List.of("start:healthy", "stop:healthy", "stop:broken"), calls);
         assertTrue(context.isClosed());
     }
 }

@@ -78,7 +78,7 @@ public class MySQLDatabaseManager extends DatabaseManager {
      * @return the connection to the MySQL database.
      */
     @Override
-    public Connection getConnection() {
+    public synchronized Connection getConnection() {
         try {
             if (connection == null || connection.isClosed()) {
                 connection = DriverManager.getConnection(

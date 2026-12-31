@@ -6,6 +6,8 @@ This log starts at v1.7.1. Earlier snapshots are available in the [tag history](
 
 [Compare with v1.7.1](https://github.com/AnhyDev/AnhyLibAPI/compare/v1.7.1...main)
 
+- Add optional [AnhyData](ANHYDATA.md) with pooled JDBC, bounded async work, transactions and versioned migrations.
+- Retain shared legacy connections after transactions and track SQLite reconnections.
 - Register participating plugins through `LibraryManager` or `PluginReporter` and collect their names and versions in a single startup snapshot.
 - Look up the reporting service asynchronously at full Bukkit startup. Skip reporting when the service is disabled or the lookup fails. See [Monitoring](MONITORING.md) for the payload and operational details.
 - Document server installation, dependency scopes, example plugins and the download counts for each project.
