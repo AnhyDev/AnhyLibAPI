@@ -8,7 +8,7 @@ The library registers itself and accepts registrations through the existing Libr
 
 ## Deployment
 
-Deploy the receiver first. Then publish remote/services.json on the public main branch of AnhyDev/AnhyLibAPI. Set schemaVersion to 1, monitoring.enabled to true and monitoring.endpoint to the deployed HTTPS URL, for example `https://mc.anhy.dev/minecraft/monitoring/report.php`. The committed remote switch is off. A temporary branch alone cannot activate it.
+Deploy the receiver first. Then publish remote/services.json on the public main branch of AnhyDev/AnhyLibAPI. Set schemaVersion to 1, monitoring.enabled to true and monitoring.endpoint to the deployed HTTPS URL, for example `https://mc.anhy.dev/statistics/report.php`. Check [the current service configuration](remote/services.json) for the live switch and endpoint. A temporary branch alone cannot activate it.
 
 The only address in the library is the GitHub configuration URL. The configured endpoint is passed directly to the Java HTTP client. Anyone with write access to this configuration can redirect future reports. If the lookup fails, the report is skipped. No cached destination is used.
 

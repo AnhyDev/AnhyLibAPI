@@ -1,0 +1,15 @@
+# Changelog
+
+This log starts at v1.7.1. Earlier snapshots are available in the [tag history](https://github.com/AnhyDev/AnhyLibAPI/tags).
+
+## Unreleased — 1.7.2
+
+[Compare with v1.7.1](https://github.com/AnhyDev/AnhyLibAPI/compare/v1.7.1...main)
+
+- Register participating plugins through `LibraryManager` or `PluginReporter` and collect their names and versions in a single startup snapshot.
+- Look up the reporting service asynchronously at full Bukkit startup. Skip reporting when the service is disabled or the lookup fails. See [Monitoring](MONITORING.md) for the payload and operational details.
+- Document server installation, dependency scopes, example plugins and the download counts for each project.
+
+## [v1.7.1](https://github.com/AnhyDev/AnhyLibAPI/tree/v1.7.1) — 2025-01-25
+
+Published on [SpigotMC](https://www.spigotmc.org/resources/anhylibapi.113995/). This is the tagged version used in the Maven and Gradle examples.

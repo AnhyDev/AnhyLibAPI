@@ -1,226 +1,95 @@
-# AnhyLibAPI: For Minecraft Plugins
+# AnhyLibAPI
 
-**AnhyLibAPI** is a library designed for integration into Minecraft plugins, developed to enhance their capabilities on servers running on Spigot, Paper, Purpur, and other Spigot forks
+[![License: MIT](https://img.shields.io/badge/license-MIT-16825d)](LICENSE)
+[![Java 21](https://img.shields.io/badge/Java-21-24588a)](pom.xml)
+[![JitPack](https://jitpack.io/v/AnhyDev/AnhyLibAPI.svg)](https://jitpack.io/#AnhyDev/AnhyLibAPI)
 
-**ProtocolLib** plugin version 5.0.0 or higher is required for operation.
+AnhyLibAPI is a shared Java library that runs as a plugin on Spigot, Paper and Purpur servers. It lets plugins share a player's language preferences, store persistent data, work with item NBT and deliver localized messages.
 
-**AnhyLibAPI** must be loaded on the server as a plugin. The library automatically checks GitHub for service configuration and reports server details and registered plugins for public monitoring when the receiver is active. See [Monitoring](MONITORING.md) for configuration and the report format.
+[Documentation](https://mc.anhy.dev/?doc=anhylibapi) · [Download](https://modrinth.com/plugin/anhylibapi) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+## Install on a server
 
-### Key Features:
+1. Check the Minecraft versions listed for the [build you plan to install](https://modrinth.com/plugin/anhylibapi/versions). Use Java 21 for the builds described here.
+2. Stop the server. Put a compatible **ProtocolLib 5.0.0 or later** and the **AnhyLibAPI** JAR in `plugins/`.
+3. Add the plugins that depend on AnhyLibAPI. Start the server and check the console for dependency errors. Run `/plugins` to confirm that AnhyLibAPI is enabled.
 
-*   **Multilingual Support**: Easy integration of language packs for plugins.
-*   **NBT Tags Handling**: Advanced management of NBT tags for flexible data interaction.
-*   **Player Persistent Data**: Efficient use of persistent data for players.
-*   **Customizing Messages**: Individual customization of message delivery to players.
-*   **Logging**: Unique methods for event logging.
+**Startup reporting in 1.7.2:** On a full startup, the development build checks [remote configuration](remote/services.json). When enabled, it sends one report containing an installation UUID, server details including the MOTD and port, and registered plugin names and versions. The receiver can see the request IP. Review the [report format and triggers](MONITORING.md) before deploying this build.
 
-### Key Features of AnhyLibAPI
+## Ecosystem
 
-#### 1. Multilingual Support
-AnhyLibAPI implements a unified standard for multilingual support by checking "Player Persistent Data" for the player's selected language. If a selected language is not found, the player's Minecraft client language is used by default. Additionally, it supports the inclusion of a list of preferred languages, enhancing flexibility in localization.
+AnhyLingo, AnhyShop, AnhyFamily and AnhyRepo each declare AnhyLibAPI as a required dependency. Together they account for **7,510 downloads**, in addition to **3,403 downloads** of the library.
 
-#### 2. NBT Tags Handling
-AnhyLibAPI simplifies the addition, modification, and deletion of NBT tags in items, enabling developers to effortlessly manage key item data within the game.
+| Project | Purpose | CurseForge | Modrinth | SpigotMC | Hangar | Total |
+|---|---|---:|---:|---:|---:|---:|
+| [AnhyLibAPI](https://mc.anhy.dev/?doc=anhylibapi) | Shared API | [1774](https://www.curseforge.com/minecraft/bukkit-plugins/anhylibapi) | [1007](https://modrinth.com/plugin/anhylibapi) | [531](https://www.spigotmc.org/resources/anhylibapi.113995/) | [91](https://hangar.papermc.io/Anhydrite/AnhyLibAPI/) | **3403** |
+| [AnhyLingo](https://mc.anhy.dev/?doc=anhylingo) | Multilingual messages | [1308](https://www.curseforge.com/minecraft/bukkit-plugins/anhylingo) | [670](https://modrinth.com/plugin/anhylingo) | [734](https://www.spigotmc.org/resources/anhylingo.113833/) | [51](https://hangar.papermc.io/Anhydrite/AnhyLingo/) | **2763** |
+| [AnhyShop](https://mc.anhy.dev/?doc=anhyshop) | Merchant trading | [1244](https://www.curseforge.com/minecraft/bukkit-plugins/anhyshop) | [838](https://modrinth.com/plugin/anhyshop) | [222](https://www.spigotmc.org/resources/anhyshop.114013/) | [166](https://hangar.papermc.io/Anhydrite/AnhyShop/) | **2470** |
+| [AnhyFamily](https://mc.anhy.dev/?doc=anhyfamily) | Families and social gameplay | [620](https://www.curseforge.com/minecraft/bukkit-plugins/anhyfamily) | [876](https://modrinth.com/plugin/anhyfamily) | [190](https://www.spigotmc.org/resources/anhyfamily.118632/) | [141](https://hangar.papermc.io/Anhydrite/AnhyFamily/) | **1827** |
+| [AnhyRepo](https://mc.anhy.dev/?doc=anhyrepo) | Command and text storage | [235](https://www.curseforge.com/minecraft/bukkit-plugins/anhyrepo) | [154](https://modrinth.com/plugin/anhyrepo) | [59](https://www.spigotmc.org/resources/anhyrepo.116453/) | [2](https://hangar.papermc.io/Anhydrite/AnhyRepo/) | **450** |
+| **All projects** | | **5,181** | **3,545** | **1,736** | **451** | **10,913** |
 
-#### 3. Player Persistent Data
-This feature allows for the storage, retrieval, and modification of players' personal data, such as settings, statuses, and achievements, providing deep personalization and preservation of individual player details.
+Snapshot taken **31 December 2026**. Each count links to its source. Downloads include updates and repeat downloads. [Startup statistics](https://mc.anhy.dev/statistics/) cover only installations that report and do not measure live server availability.
 
-#### 4. Customizing Messages and Logging
-These functionalities offer message customization and color-coded logging for various message types. They enhance communication between plugins and players and facilitate more effective tracking and analysis of events within plugins.
+## Integrate with your plugin
 
-### Documentation:
+The examples pin [v1.7.1](https://github.com/AnhyDev/AnhyLibAPI/tree/v1.7.1). The main branch targets **1.7.2**. The [hosted JavaDoc](https://mc.anhy.dev/anhylibapi/javadoc/) covers **1.6.0**, so check the tagged source for exact signatures.
 
-JavaDoc for AnhyLibAPI are available at the following link: [AnhyLibAPI Documentation](https://dev.anh.ink/anhylibapi/javadoc/).
+### 1. Declare the runtime dependency
 
+In your plugin's `src/main/resources/plugin.yml`, include AnhyLibAPI in the existing dependency list so Bukkit loads it first.
 
-### Integration with Gradle and Maven:
-
-#### Gradle:
-
-```groovy
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        mavenCentral()
-        maven { url 'https://jitpack.io' }
-    }
-}
+```yaml
+depend: [AnhyLibAPI]
 ```
+
+### 2. Choose a build tool
+
+The server supplies the library. Keep it out of your plugin JAR.
+
+**Gradle** · Groovy DSL, `build.gradle`
+
 ```groovy
+repositories {
+    maven { url = uri("https://jitpack.io") }
+}
+
 dependencies {
-    implementation 'com.github.AnhyDev:AnhyLibAPI:v1.3.3'
+    compileOnly 'com.github.AnhyDev:AnhyLibAPI:v1.7.1'
 }
 ```
 
-#### Maven:
+**Maven** · Merge these entries into the corresponding sections of `pom.xml`.
 
 ```xml
 <repositories>
-    <repository>
-        <id>jitpack.io</id>
-        <url>https://jitpack.io</url>
-    </repository>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
 </repositories>
-```
-```xml
-<dependency>
+<dependencies>
+  <dependency>
     <groupId>com.github.AnhyDev</groupId>
     <artifactId>AnhyLibAPI</artifactId>
-    <version>v1.3.3</version>
-</dependency>
+    <version>v1.7.1</version>
+    <scope>provided</scope>
+  </dependency>
+</dependencies>
 ```
 
-### Plugin Writing Examples:
+### 3. Start with an example
 
-For a comprehensive, ready-to-use plugin example that implements AnhyLibAPI, visit the following link: [AnhyLibAPI Plugin Examples](https://github.com/AnhyDev/ResourcesHub/tree/main/AnhyLibAPI/examples/ExampleLangPlugin). This example is more than just sample code; it is a fully functional plugin featuring multilingual support, configurable settings, and player commands. Developers can use this plugin as a foundation, renaming and repackaging as needed, while also adding their own code to extend its functionality. It serves as an excellent starting point for understanding and applying AnhyLibAPI in a practical, real-world plugin project.
+- [ExampleAnhyPlugin](https://github.com/AnhyDev/ExampleAnhyPlugin) shows the basic plugin structure.
+- [ExampleAnhyLangPlugin](https://github.com/AnhyDev/ExampleAnhyLangPlugin) demonstrates language resources and player commands.
+- [Language manager walkthrough](docs/language-manager.md) contains the original Java examples.
 
-#### See below for some examples from this code:
+For localized messages, the library checks the player's saved language preference first and falls back to the Minecraft client language when no preference is stored.
 
-```java
-package ink.anh.example;
+## Build from source
 
-import java.io.File;
-import java.io.IOException;
-import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.Plugin;
+With JDK 21 and Maven installed, run `mvn clean package` at the repository root. The plugin JAR is written to `target/AnhyLibAPI.jar`. See the [contribution guide](CONTRIBUTING.md) for testing and review.
 
-import ink.anh.api.LibraryManager;
-import ink.anh.api.lingo.Translator;
-import ink.anh.api.lingo.lang.LanguageManager;
-import ink.anh.api.messages.Logger;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
-import net.md_5.bungee.api.ChatColor;
+## License
 
-public class GlobalManager extends LibraryManager {
-
-    private static GlobalManager instance;
-	private ExampleLangPlugin plugin;
-
-	private LanguageManager langManager;
-    private String pluginName;
-    private String defaultLang;
-    private static BukkitAudiences bukkitAudiences;
-    private boolean debug;
-
-	private GlobalManager(ExampleLangPlugin plugin) {
-		super(plugin);
-		this.plugin = plugin;
-		this.saveDefaultConfig();
-		this.loadFields(plugin);
-	}
-
-    public static synchronized GlobalManager getManager(ExampleLangPlugin plugin) {
-        if (instance == null) {
-            instance = new GlobalManager(plugin);
-        }
-        return instance;
-    }
-
-	@Override
-	public Plugin getPlugin() {
-		return plugin;
-	}
-
-	@Override
-	public String getPluginName() {
-		return pluginName;
-	}
-
-	@Override
-	public BukkitAudiences getBukkitAudiences() {
-		return bukkitAudiences;
-	}
-
-	@Override
-	public LanguageManager getLanguageManager() {
-		return this.langManager;
-	}
-
-	@Override
-	public String getDefaultLang() {
-		return defaultLang;
-	}
-
-	@Override
-	public boolean isDebug() {
-		return debug;
-	}
-
-    private void loadFields(ExampleLangPlugin plugin) {
-        bukkitAudiences = BukkitAudiences.create(plugin);
-        defaultLang = plugin.getConfig().getString("language", "en");
-        pluginName = ChatColor.translateAlternateColorCodes('&',plugin.getConfig().getString("plugin_name", "ExampleLangPlugin"));
-        debug = plugin.getConfig().getBoolean("debug", false);
-        setLanguageManager();
-    }
-
-    private void saveDefaultConfig() {
-    	File configFile = new File(plugin.getDataFolder(), "config.yml");
-        if (!configFile.exists()) {
-            YamlConfiguration defaultConfig = new YamlConfiguration();
-            defaultConfig.set("plugin_name", "ExampleLangPlugin");
-            defaultConfig.set("language", "en");
-            defaultConfig.set("debug", false);
-            try {
-                defaultConfig.save(configFile);
-                Logger.warn(plugin, "Default configuration created. ");
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-    private void setLanguageManager() {
-        if (this.langManager == null) {
-            this.langManager = LangMessage.getInstance(this);;
-        } else {
-        	this.langManager.reloadLanguages();
-        }
-    }
-
-	public boolean reload() {
-		Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-	        try {
-	        	saveDefaultConfig();
-	            plugin.reloadConfig();
-	            loadFields(plugin);
-	            Logger.info(plugin, Translator.translateKyeWorld(instance, "configuration_reloaded" , new String[] {defaultLang}));
-	        } catch (Exception e) {
-	            e.printStackTrace();
-	            Logger.error(plugin, Translator.translateKyeWorld(instance, "err_reloading_configuration ", new String[] {defaultLang}));
-	        }
-		});
-        return true;
-    }
-}
-```
-
-```java
-package ink.anh.example;
-
-import ink.anh.api.lingo.lang.LanguageManager;
-
-public class LangMessage extends LanguageManager {
-
-    private static LangMessage instance = null;
-    private static final Object LOCK = new Object();
-
-    private LangMessage(GlobalManager manager) {
-        super(manager, "lang");
-    }
-
-    public static LangMessage getInstance(GlobalManager manager) {
-        if (instance == null) {
-            synchronized (LOCK) {
-                if (instance == null) {
-                    instance = new LangMessage(manager);
-                }
-            }
-        }
-        return instance;
-    }
-}
-```
-
+[MIT](LICENSE) © Anhydrite Developer
