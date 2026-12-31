@@ -101,7 +101,6 @@ public class MySQLDatabaseManager extends DatabaseManager {
      */
     @Override
     public void reload(LibraryManager manager, AbstractTableRegistrar tableRegistrar) {
-        closeConnection();
         setMySQLParams(manager);
         super.reload(manager, tableRegistrar);
     }
