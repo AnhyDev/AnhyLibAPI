@@ -21,8 +21,6 @@ public class MySQLDatabaseManager extends DatabaseManager {
     private boolean useSSL;
     private boolean autoReconnect;
 
-    private Connection connection;
-
     /**
      * Constructs an instance of {@code MySQLDatabaseManager} with the specified library manager, table registrar,
      * and database configuration. Initializes the database upon creation.
