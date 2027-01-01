@@ -1,4 +1,4 @@
-package ink.anh.api.data;
+package ink.anh.api.database;
 
 import java.sql.*;
 import java.util.ArrayList;

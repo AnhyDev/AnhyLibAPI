@@ -1,4 +1,4 @@
-package ink.anh.api.data;
+package ink.anh.api.database;
 
 import java.sql.SQLException;
 import java.util.NavigableMap;
@@ -8,7 +8,7 @@ final class SchemaHistory {
         + "(plugin_id, version_id, step_name, applied) VALUES (?, ?, ?, ?)";
     private record Entry(int version, String name, boolean applied) {}
 
-    static void apply(AnhyData db, String plugin, boolean sqlite,
+    static void apply(DatabaseManager db, String plugin, boolean sqlite,
                       NavigableMap<Integer, Migration> changes, Integer baseline) throws SQLException {
         String tables = sqlite
             ? "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB 'sqlite_*' "
