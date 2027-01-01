@@ -7,7 +7,8 @@ This log starts at v1.7.1. Earlier snapshots are available in the [tag history](
 [Compare with v1.7.1](https://github.com/AnhyDev/AnhyLibAPI/compare/v1.7.1...main)
 
 - Extend the existing [database module](docs/database.md) with SQL helpers, async operations, transactions and opt-in migrations; no parallel connection pool.
-- Retain shared legacy connections after transactions and track SQLite reconnections.
+- Retain shared legacy connections after transactions, close custom per-operation connections, and track SQLite reconnections.
+- Make connection initialization idempotent; serialize managed operations and migrations, and cancel queued writes on close/reload/shutdown. Add real SQLite JDBC regression coverage for legacy transactions, rollback, migration history and shutdown.
 - Register participating plugins through `LibraryManager` or `PluginReporter` and collect their names and versions in a single startup snapshot.
 - Look up the reporting service asynchronously at full Bukkit startup. Skip reporting when the service is disabled or the lookup fails. See [Monitoring](MONITORING.md) for the payload and operational details.
 - Document server installation, dependency scopes, example plugins and the download counts for each project.

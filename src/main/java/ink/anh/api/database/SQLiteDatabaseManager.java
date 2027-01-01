@@ -2,6 +2,7 @@ package ink.anh.api.database;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -31,9 +32,12 @@ public class SQLiteDatabaseManager extends DatabaseManager {
      * Logs any errors encountered during the process.
      */
     @Override
-    public void initialize() {
+    public synchronized void initialize() {
+        if (isSqlShutdown()) return;
         try {
+            if (connection != null && !connection.isClosed()) return;
             File dataFolder = new File(getManager().getPlugin().getDataFolder(), "database.db");
+            Files.createDirectories(dataFolder.toPath().toAbsolutePath().getParent());
             if (!dataFolder.exists()) {
                 dataFolder.createNewFile();
             }
@@ -53,10 +57,12 @@ public class SQLiteDatabaseManager extends DatabaseManager {
      */
     @Override
     public synchronized Connection getConnection() {
+        if (isSqlShutdown()) return null;
         try {
             if (connection == null || connection.isClosed()) {
-                connection = DriverManager.getConnection("jdbc:sqlite:" + getManager().getPlugin().getDataFolder() + "/database.db");
+                initialize();
             }
+            if (connection == null || connection.isClosed()) return null;
         } catch (SQLException e) {
             ErrorLogger.log(getManager().getPlugin(), e, "Failed to get database connection");
             return null;

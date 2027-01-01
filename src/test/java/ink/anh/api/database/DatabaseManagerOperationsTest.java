@@ -52,10 +52,11 @@ public class DatabaseManagerOperationsTest {
             });
     }
 
-    private static DatabaseManager manager(Connection connection) {
+    private static DatabaseManager manager(Connection shared) {
         return new DatabaseManager(null, null) {
+            { this.connection = shared; }
             @Override public void initialize() {}
-            @Override public Connection getConnection() { return connection; }
+            @Override public Connection getConnection() { return shared; }
             @Override public String getTablePrefix() { return ""; }
         };
     }

@@ -56,8 +56,10 @@ public class MySQLDatabaseManager extends DatabaseManager {
      * Logs any errors encountered during the process.
      */
     @Override
-    public void initialize() {
+    public synchronized void initialize() {
+        if (isSqlShutdown()) return;
         try {
+            if (connection != null && !connection.isClosed()) return;
             connection = DriverManager.getConnection(
                 "jdbc:mysql://" + this.host + ":" + this.port + "/" + this.database +
                 "?autoReconnect=" + this.autoReconnect + "&useSSL=" + this.useSSL +
@@ -79,6 +81,7 @@ public class MySQLDatabaseManager extends DatabaseManager {
      */
     @Override
     public synchronized Connection getConnection() {
+        if (isSqlShutdown()) return null;
         try {
             if (connection == null || connection.isClosed()) {
                 connection = DriverManager.getConnection(
@@ -91,6 +94,7 @@ public class MySQLDatabaseManager extends DatabaseManager {
             }
         } catch (SQLException e) {
             ErrorLogger.log(getManager().getPlugin(), e, "Could not retrieve MySQL connection");
+            return null;
         }
         return connection;
     }
@@ -100,7 +104,7 @@ public class MySQLDatabaseManager extends DatabaseManager {
      * library manager before reconnecting. Keeps the existing public API intact.
      */
     @Override
-    public void reload(LibraryManager manager, AbstractTableRegistrar tableRegistrar) {
+    public synchronized void reload(LibraryManager manager, AbstractTableRegistrar tableRegistrar) {
         setMySQLParams(manager);
         super.reload(manager, tableRegistrar);
     }

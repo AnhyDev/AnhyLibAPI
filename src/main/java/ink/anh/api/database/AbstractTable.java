@@ -141,9 +141,10 @@ public abstract class AbstractTable<T> {
      */
     protected void executeTransaction(SQLConsumer<Connection> sqlConsumer, String errorMessage) {
         try {
-            Connection conn = dbManager.getConnection();
-            if (conn == null) throw new SQLException("No database connection");
-            runTransaction(conn, sqlConsumer);
+            dbManager.withConnection(conn -> {
+                runTransaction(conn, sqlConsumer);
+                return null;
+            });
         } catch (SQLException e) {
             ErrorLogger.log(manager.getPlugin(), e, errorMessage);
         }
